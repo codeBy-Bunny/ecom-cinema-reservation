@@ -1,0 +1,15 @@
+<div class="container py-5 text-center">
+  @if (isLoading()) {
+    <h1>Vérification du paiement...</h1>
+    <p>Merci de patienter.</p>
+  } @else if (isConfirmed()) {
+    <h1>Paiement confirmé</h1>
+    <p>Votre réservation est confirmée. Merci pour votre achat !</p>
+    <p class="mb-4">Un email de confirmation a été envoyé à votre adresse.</p>
+    <a routerLink="/" class="btn btn-primary">Retour à l’accueil</a>
+  } @else {
+    <h1>Paiement non confirmé</h1>
+    <p>{{ errorMessage() }}</p>
+    <a routerLink="/panier" class="btn btn-primary">Retour au panier</a>
+  }
+</div>

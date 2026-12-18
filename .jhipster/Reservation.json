@@ -1,0 +1,35 @@
+{
+  "annotations": {
+    "changelogDate": "20261016095348"
+  },
+  "applications": ["*"],
+  "fields": [
+    {
+      "fieldName": "dateReservation",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "statut",
+      "fieldType": "StatutReservation",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "EN_ATTENTE,CONFIRMEE,ANNULEE"
+    },
+    {
+      "fieldName": "montantTotal",
+      "fieldType": "BigDecimal"
+    }
+  ],
+  "name": "Reservation",
+  "relationships": [
+    {
+      "otherEntityField": "login",
+      "otherEntityName": "user",
+      "relationshipName": "user",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required",
+      "relationshipWithBuiltInEntity": true
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+<section aria-labelledby="upcoming-title">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <p class="text-uppercase text-primary fw-semibold mb-1">Cette semaine</p>
+      <h2 id="upcoming-title" class="mb-0">Prochaines séances</h2>
+    </div>
+
+    @if (cartSessionIds().size > 0) {
+      <span class="badge rounded-pill text-bg-primary"> {{ cartSessionIds().size }} séance(s) dans le panier </span>
+    }
+  </div>
+
+  @if (isLoading()) {
+    <div class="alert alert-info" role="status">Chargement des séances...</div>
+  } @else if (hasError()) {
+    <div class="alert alert-danger" role="alert">Impossible de récupérer les séances.</div>
+  } @else if (groups().length === 0) {
+    <div class="alert alert-warning">Aucune séance programmée dans les 7 prochains jours.</div>
+  } @else {
+    @for (group of groups(); track trackFilm(group)) {
+      <article class="card mb-4 overflow-hidden">
+        <div class="row g-0">
+          <div class="col-12 col-md-3 col-xl-2">
+            @if (getPoster(group.film); as imageUrl) {
+              <img
+                [src]="imageUrl"
+                [alt]="'Affiche du film ' + group.film.titre"
+                class="w-100 h-100"
+                style="object-fit: cover; aspect-ratio: 2 / 3"
+                loading="lazy"
+              />
+            } @else {
+              <div
+                class="bg-body-secondary text-secondary d-flex align-items-center justify-content-center p-3 text-center h-100"
+                style="aspect-ratio: 2 / 3"
+              >
+                Aucune affiche disponible
+              </div>
+            }
+          </div>
+
+          <div class="col-12 col-md-9 col-xl-10">
+            <div class="card-body">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <h3 class="h4 mb-0">
+                  <a [routerLink]="['/seances', group.film.id]" class="text-decoration-none">{{ group.film.titre }}</a>
+                </h3>
+                @if (group.film.genre) {
+                  <span class="badge text-bg-dark">{{ group.film.genre }}</span>
+                }
+                @if (group.film.duree) {
+                  <span class="text-secondary">{{ group.film.duree }} min</span>
+                }
+              </div>
+
+              <ul class="list-group list-group-flush">
+                @for (seance of group.seances; track trackSeance(seance)) {
+                  <li class="list-group-item d-flex flex-wrap align-items-center gap-3 px-0">
+                    <span class="fw-semibold">{{ seance.date | formatMediumDate }}</span>
+                    <span class="badge text-bg-dark">{{ getSlotLabel(seance) }}</span>
+                    <span>{{ seance.prix ?? 0 | number: '1.2-2' }} €</span>
+
+                    <span class="text-secondary">
+                      @if (isFull(seance)) {
+                        Complet
+                      } @else {
+                        {{ seance.placesRestantes ?? 0 }} places restantes
+                      }
+                    </span>
+
+                    <button
+                      type="button"
+                      class="btn btn-sm ms-md-auto"
+                      [class.btn-success]="isInCart(seance)"
+                      [class.btn-primary]="!isInCart(seance)"
+                      [disabled]="isFull(seance)"
+                      (click)="openSeatSelection(seance, $event)"
+                    >
+                      {{ isInCart(seance) ? 'Modifier mes places' : 'Choisir mes places' }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+    }
+  }
+</section>

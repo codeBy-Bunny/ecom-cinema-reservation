@@ -1,0 +1,20 @@
+{
+  "annotations": {
+    "changelogDate": "20261016095347"
+  },
+  "applications": ["*"],
+  "fields": [
+    {
+      "fieldName": "numero",
+      "fieldType": "Integer",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "rangee",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "Place",
+  "relationships": []
+}

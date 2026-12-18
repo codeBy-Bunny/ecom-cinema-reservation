@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261210175500-1" author="jhipster">
+        <comment>Keep generated IDs beyond the IDs loaded from fake-data fixtures.</comment>
+        <sql>ALTER SEQUENCE sequence_generator RESTART WITH 5000</sql>
+    </changeSet>
+</databaseChangeLog>

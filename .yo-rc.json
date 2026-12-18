@@ -1,0 +1,38 @@
+{
+  "generator-jhipster": {
+    "applicationType": "monolith",
+    "authenticationType": "jwt",
+    "baseName": "cinemaProject",
+    "buildTool": "maven",
+    "cacheProvider": "ehcache",
+    "clientFramework": "angular",
+    "clientTheme": "cyborg",
+    "clientThemeVariant": "dark",
+    "creationTimestamp": 1791554159277,
+    "databaseType": "sql",
+    "defaultCommand": "app",
+    "devDatabaseType": "h2Memory",
+    "enableHibernateCache": true,
+    "enableTranslation": false,
+    "entities": ["Film", "Media", "Seance", "Place", "Reservation", "Ticket"],
+    "feignClient": null,
+    "jhipsterVersion": "9.4.0",
+    "jwtSecretKey": "NGI0MWFjYTkwNGU5ZDBiNWQyNjljOWE3M2VhODQ3NmMyZmZkMmMwMDVhNjFhOWRiYzViODc0NzZmZjlkMTI4ZmViOTJlNTFkYWNhNDA1MGU2MjhiY2I1YzQxMzY1ODc2NDhmMDZiNWVmNTBlYTg5OGI2YzQyMjQ4NTVmODU0OGU=",
+    "lastLiquibaseTimestamp": 1792144429000,
+    "microfrontend": null,
+    "microfrontends": [],
+    "nativeLanguage": "fr",
+    "packageName": "com.cinemaproject.app",
+    "prodDatabaseType": "postgresql",
+    "promptValues": {
+      "nativeLanguage": "fr"
+    },
+    "reactive": false,
+    "searchEngine": "elasticsearch",
+    "serverPort": null,
+    "serviceDiscoveryType": null,
+    "syncUserWithIdp": null,
+    "testFrameworks": [],
+    "withAdminUi": true
+  }
+}

@@ -1,0 +1,13 @@
+.reservation-card {
+  border: 2px solid rgba(var(--bs-primary-rgb), 0.25);
+  transition:
+    border-color 150ms ease-in-out,
+    box-shadow 150ms ease-in-out,
+    transform 150ms ease-in-out;
+}
+
+.reservation-card:hover {
+  border-color: var(--bs-primary);
+  box-shadow: var(--bs-box-shadow);
+  transform: translateY(-0.125rem);
+}

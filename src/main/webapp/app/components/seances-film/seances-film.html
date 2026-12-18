@@ -1,0 +1,98 @@
+<section class="sessions" aria-labelledby="film-title">
+  <a routerLink="/" class="d-inline-block mb-3">← Tous les films</a>
+
+  @if (isLoadingFilm()) {
+    <div class="alert alert-info" role="status">Chargement du film...</div>
+  } @else if (filmError() || !film()) {
+    <div class="alert alert-danger" role="alert">Impossible de récupérer ce film.</div>
+  } @else {
+    <!-- Fiche du film -->
+    <div class="row g-4 mb-5">
+      <div class="col-12 col-md-4 col-lg-3">
+        @if (poster(); as imageUrl) {
+          <img [src]="imageUrl" [alt]="'Affiche du film ' + film()!.titre" class="img-fluid rounded w-100" />
+        } @else {
+          <div
+            class="bg-body-secondary text-secondary rounded d-flex align-items-center justify-content-center p-3 text-center"
+            style="aspect-ratio: 2 / 3"
+          >
+            Aucune affiche disponible
+          </div>
+        }
+      </div>
+
+      <div class="col-12 col-md-8 col-lg-9">
+        @if (film()!.genre) {
+          <span class="badge text-bg-dark mb-3">{{ film()!.genre }}</span>
+        }
+        <h2 id="film-title" class="mb-3">{{ film()!.titre }}</h2>
+
+        <dl class="row mb-3">
+          @if (film()!.dateSortie) {
+            <dt class="col-sm-3 col-lg-2">Sortie</dt>
+            <dd class="col-sm-9 col-lg-10">{{ film()!.dateSortie | formatMediumDate }}</dd>
+          }
+          @if (film()!.duree) {
+            <dt class="col-sm-3 col-lg-2">Durée</dt>
+            <dd class="col-sm-9 col-lg-10">{{ film()!.duree }} min</dd>
+          }
+        </dl>
+
+        @if (film()!.description) {
+          <p class="mb-0">{{ film()!.description }}</p>
+        }
+      </div>
+    </div>
+
+    <!-- Séances -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3 class="mb-0">Séances</h3>
+
+      @if (cartSessionIds().size > 0) {
+        <span class="badge rounded-pill text-bg-primary"> {{ cartSessionIds().size }} séance(s) dans le panier </span>
+      }
+    </div>
+
+    @if (isLoadingSeances()) {
+      <div class="alert alert-info" role="status">Chargement des séances...</div>
+    } @else if (seancesError()) {
+      <div class="alert alert-danger" role="alert">Impossible de récupérer les séances.</div>
+    } @else if (seances().length === 0) {
+      <div class="alert alert-warning">Aucune séance programmée pour ce film.</div>
+    } @else {
+      <div class="row g-4">
+        @for (seance of seances(); track trackId(seance)) {
+          <div class="col-12 col-md-6 col-xl-4">
+            <article
+              class="session-card h-100"
+              role="button"
+              tabindex="0"
+              (click)="openDetails(seance)"
+              (keydown.enter)="openDetails(seance)"
+            >
+              <div class="session-card__body">
+                <div class="d-flex justify-content-between gap-3 mb-3">
+                  <span class="badge text-bg-dark">{{ getSlotLabel(seance) }}</span>
+                </div>
+
+                <p class="h5 text-secondary mb-2">{{ seance.date | formatMediumDate }}</p>
+
+                <p class="session-card__price mb-4">{{ seance.prix ?? 0 | number: '1.2-2' }} €</p>
+                <p class="mb-3">{{ seance.placesRestantes ?? 0 }} places restantes</p>
+                <button
+                  type="button"
+                  class="btn w-100"
+                  [class.btn-success]="isInCart(seance)"
+                  [class.btn-primary]="!isInCart(seance)"
+                  (click)="openSeatSelection(seance, $event)"
+                >
+                  {{ isInCart(seance) ? 'Modifier mes places' : 'Choisir mes places' }}
+                </button>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    }
+  }
+</section>

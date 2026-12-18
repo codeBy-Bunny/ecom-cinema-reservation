@@ -1,0 +1,56 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (seance(); as seanceRef) {
+      <div>
+        <h2 data-cy="seanceDetailsHeading"><span>Seance</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span>ID</span></dt>
+          <dd>
+            <span>{{ seanceRef.id }}</span>
+          </dd>
+          <dt><span>Date</span></dt>
+          <dd>
+            <span>{{ seanceRef.date | formatMediumDate }}</span>
+          </dd>
+          <dt><span>Creneau</span></dt>
+          <dd>
+            <span>{{
+              { null: '', C10H00: 'C10H00', C14H00: 'C14H00', C18H00: 'C18H00', C21H00: 'C21H00' }[seanceRef.creneau ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span>Prix</span></dt>
+          <dd>
+            <span>{{ seanceRef.prix }}</span>
+          </dd>
+          <dt><span>Statut</span></dt>
+          <dd>
+            <span>{{ { null: '', PROGRAMMEE: 'PROGRAMMEE', ANNULEE: 'ANNULEE', TERMINEE: 'TERMINEE' }[seanceRef.statut ?? 'null'] }}</span>
+          </dd>
+          <dt><span>Film</span></dt>
+          <dd>
+            @if (seance()!.film) {
+              <div>
+                <a [routerLink]="['/film', seance()!.film?.id, 'view']">{{ seanceRef.film?.titre }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span>Retour</span>
+        </button>
+
+        <button type="button" [routerLink]="['/seance', seanceRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span>Editer</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

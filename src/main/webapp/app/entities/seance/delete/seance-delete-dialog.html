@@ -1,0 +1,20 @@
+@if (seance) {
+  <form name="deleteForm" (ngSubmit)="confirmDelete(seance.id)">
+    <div class="modal-header">
+      <h4 class="modal-title" data-cy="seanceDeleteDialogHeading">Confirmation de suppression</h4>
+    </div>
+
+    <div class="modal-body">
+      <jhi-alert-error />
+      <p id="jhi-delete-seance-heading">Êtes-vous certain de vouloir supprimer le Seance {{ seance.id }} ?</p>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="cancel()"><fa-icon icon="ban" />&nbsp;<span>Annuler</span></button>
+
+      <button id="jhi-confirm-delete-seance" data-cy="entityConfirmDeleteButton" type="submit" class="btn btn-danger">
+        <fa-icon icon="times" />&nbsp;<span>Supprimer</span>
+      </button>
+    </div>
+  </form>
+}

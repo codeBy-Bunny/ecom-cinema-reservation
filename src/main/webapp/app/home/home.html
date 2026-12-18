@@ -1,0 +1,47 @@
+<section class="films" aria-labelledby="films-title">
+  <!-- Page header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <p class="text-uppercase text-primary fw-semibold mb-1">A l'affiche</p>
+      <h2 id="films-title" class="mb-0">
+        @if (hasFilters()) {
+          Résultats
+          @if (search()) {
+            pour « {{ search() }} »
+          }
+          @if (genre()) {
+            · {{ genreText() }}
+          }
+        } @else {
+          Nos films
+        }
+      </h2>
+    </div>
+
+    @if (search()) {
+      <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()">Effacer la recherche</button>
+    }
+  </div>
+
+  @if (isLoading()) {
+    <div class="alert alert-info" role="status">Chargement des films...</div>
+  } @else if (hasError()) {
+    <div class="alert alert-danger" role="alert">La recherche a échoué. Réessayez dans un instant.</div>
+  } @else if (films().length === 0) {
+    <div class="alert alert-warning">
+      @if (hasFilters()) {
+        Aucun film ne correspond à votre recherche.
+      } @else {
+        Aucun film disponible pour le moment.
+      }
+    </div>
+  } @else {
+    <div class="row g-4">
+      @for (film of films(); track trackId(film)) {
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+          <jhi-film-card [film]="film" [poster]="getFilmImage(film)" (selected)="openDetails($event)" />
+        </div>
+      }
+    </div>
+  }
+</section>

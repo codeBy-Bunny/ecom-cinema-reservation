@@ -1,0 +1,61 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (film(); as filmRef) {
+      <div>
+        <h2 data-cy="filmDetailsHeading"><span>Film</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span>ID</span></dt>
+          <dd>
+            <span>{{ filmRef.id }}</span>
+          </dd>
+          <dt><span>Titre</span></dt>
+          <dd>
+            <span>{{ filmRef.titre }}</span>
+          </dd>
+          <dt><span>Description</span></dt>
+          <dd>
+            <span>{{ filmRef.description }}</span>
+          </dd>
+          <dt><span>Duree</span></dt>
+          <dd>
+            <span>{{ filmRef.duree }}</span>
+          </dd>
+          <dt><span>Date Sortie</span></dt>
+          <dd>
+            <span>{{ filmRef.dateSortie | formatMediumDate }}</span>
+          </dd>
+          <dt><span>Genre</span></dt>
+          <dd>
+            <span>{{
+              {
+                null: '',
+                ACTION: 'ACTION',
+                COMEDIE: 'COMEDIE',
+                DRAME: 'DRAME',
+                HORREUR: 'HORREUR',
+                ANIMATION: 'ANIMATION',
+                SCIENCE_FICTION: 'SCIENCE_FICTION',
+                AVENTURE: 'AVENTURE',
+              }[filmRef.genre ?? 'null']
+            }}</span>
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span>Retour</span>
+        </button>
+
+        <button type="button" [routerLink]="['/film', filmRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span>Editer</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

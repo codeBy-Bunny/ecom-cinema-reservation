@@ -1,0 +1,92 @@
+name: ecom
+services:
+  db:
+    image: postgres:18.6
+    restart: unless-stopped
+    mem_limit: 192m
+    environment:
+      POSTGRES_DB: cinemaProject
+      POSTGRES_USER: cinemaProject
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD required}
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=20", "-c", "work_mem=1MB"]
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cinemaProject -d cinemaProject"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.4.5
+    restart: unless-stopped
+    mem_limit: 704m
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms256m -Xmx256m"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health >/dev/null"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 90s
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    restart: unless-stopped
+    mem_limit: 128m
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "0.0.0.0:8025:8025"
+  app:
+    image: im2ag-harbor.univ-grenoble-alpes.fr/nanatasha/ecom:${IMAGE_TAG:?IMAGE_TAG required}
+    restart: unless-stopped
+    mem_limit: 640m
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+      SPRING_LIQUIBASE_CONTEXTS: "prod,faker"
+      # New Stripe settings
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:?STRIPE_SECRET_KEY required}
+      STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL:?STRIPE_SUCCESS_URL required}
+      STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL:?STRIPE_CANCEL_URL required}
+      MAILPIT_BASE_URL: ${MAILPIT_BASE_URL:?MAILPIT_BASE_URL required}
+
+      JAVA_TOOL_OPTIONS: >-
+        -Xms128m
+        -Xmx320m
+        -XX:MaxMetaspaceSize=160m
+        -Dhttps.proxyHost=www-cache.u-ga.fr
+        -Dhttps.proxyPort=3128
+        -Dhttp.nonProxyHosts=localhost|127.*|db|elasticsearch
+
+      # AWS S3 media uploads
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?AWS access key required}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?AWS secret key required}
+
+      ECOM_S3_BUCKET: ${ECOM_S3_BUCKET:-ecomnanatasha}
+      ECOM_S3_REGION: ${ECOM_S3_REGION:-eu-north-1}
+      ECOM_S3_PROXY_URL: ${ECOM_S3_PROXY_URL:-}
+
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/cinemaProject
+      SPRING_DATASOURCE_USERNAME: cinemaProject
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD required}
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "1"
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: "1025"
+      JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET: ${JWT_SECRET:?JWT_SECRET required}
+    depends_on:
+      db:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+volumes:
+  postgres_data:
+  elasticsearch_data:

@@ -1,0 +1,63 @@
+<div class="modal-header">
+  <div>
+    <h4 class="modal-title">Choisir mes places</h4>
+    <p class="mb-0 text-secondary">{{ seance.film?.titre ?? 'Film' }} · {{ seance.creneau ?? '' }}</p>
+  </div>
+
+  <button type="button" class="btn-close" aria-label="Fermer" (click)="cancel()"></button>
+</div>
+
+<div class="modal-body">
+  @if (isLoading()) {
+    <div class="text-center py-5">Chargement des places...</div>
+  } @else if (errorMessage()) {
+    <div class="alert alert-danger">
+      {{ errorMessage() }}
+    </div>
+  } @else {
+    <div class="screen">ÉCRAN</div>
+
+    <div class="seats-container">
+      @for (row of getRows(); track row.rangee) {
+        <div class="seat-row">
+          <span class="row-label">{{ row.rangee }}</span>
+
+          @for (place of row.places; track place.id) {
+            <button
+              type="button"
+              class="seat"
+              [class.seat-selected]="isSelected(place.id)"
+              [class.seat-available]="place.disponible && !isSelected(place.id)"
+              [class.seat-occupied]="!place.disponible"
+              [disabled]="!place.disponible"
+              (click)="togglePlace(place)"
+            >
+              {{ place.rangee }}{{ place.numero }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="selection-summary">
+      <strong>{{ selectedPlaceIds().length }} place(s) sélectionnée(s)</strong>
+
+      @if (selectedPlaceIds().length > 0) {
+        <span>{{ getSelectedLabels().join(', ') }}</span>
+      }
+    </div>
+  }
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Annuler</button>
+
+  <button
+    type="button"
+    class="btn btn-primary"
+    [disabled]="isLoading() || !!errorMessage() || selectedPlaceIds().length === 0"
+    (click)="confirm()"
+  >
+    Ajouter {{ selectedPlaceIds().length }} ticket(s) au panier
+  </button>
+</div>

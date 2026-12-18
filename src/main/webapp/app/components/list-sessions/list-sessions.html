@@ -1,0 +1,69 @@
+<section class="sessions" aria-labelledby="sessions-title">
+  <!-- Page header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <p class="text-uppercase text-primary fw-semibold mb-1">A l'affiche</p>
+
+      <h2 id="sessions-title" class="mb-0">Les prochaines seances</h2>
+    </div>
+
+    @if (cartSessionIds().size > 0) {
+      <span class="badge rounded-pill text-bg-primary"> {{ cartSessionIds().size }} séance(s) dans le panier </span>
+    }
+  </div>
+
+  <!-- Loading state -->
+  @if (isLoading()) {
+    <div class="alert alert-info" role="status">Chargement des seances...</div>
+  } @else if (seances().length === 0) {
+    <div class="alert alert-warning">Aucune seance disponible pour le moment.</div>
+  } @else {
+    <div class="row g-4">
+      @for (seance of seances(); track trackId(seance)) {
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+          <article class="session-card h-100" role="button" (click)="openDetails(seance)">
+            <div class="session-card__image-container">
+              @if (getFilmImage(seance); as imageUrl) {
+                <img [src]="imageUrl" [alt]="'Affiche du film ' + (seance.film?.titre ?? '')" class="session-card__image" loading="lazy" />
+              } @else {
+                <div class="session-card__no-image">
+                  <span>Aucune affiche disponible</span>
+                </div>
+              }
+            </div>
+
+            <div class="session-card__body">
+              <div class="d-flex justify-content-between gap-3 mb-3">
+                <span class="badge text-bg-dark">
+                  {{ getSlotLabel(seance) }}
+                </span>
+              </div>
+
+              <h3 class="h4">
+                {{ seance.film?.titre ?? 'Film non renseigne' }}
+              </h3>
+
+              <p class="text-secondary mb-2">
+                {{ seance.date | formatMediumDate }}
+              </p>
+
+              <p class="session-card__price mb-4">{{ seance.prix ?? 0 | number: '1.2-2' }} €</p>
+
+              <p class="mb-3">{{ seance.placesRestantes ?? 0 }} places restantes</p>
+
+              <button
+                type="button"
+                class="btn w-100"
+                [class.btn-success]="isInCart(seance)"
+                [class.btn-primary]="!isInCart(seance)"
+                (click)="openSeatSelection(seance, $event)"
+              >
+                {{ isInCart(seance) ? 'Modifier mes places' : 'Choisir mes places' }}
+              </button>
+            </div>
+          </article>
+        </div>
+      }
+    </div>
+  }
+</section>

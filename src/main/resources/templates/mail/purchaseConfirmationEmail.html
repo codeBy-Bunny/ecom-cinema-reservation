@@ -1,0 +1,46 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" lang="en">
+  <head>
+    <title th:text="#{email.purchaseConfirmation.title}">cinemaProject purchase confirmation</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  </head>
+  <body>
+    <p th:text="#{email.purchaseConfirmation.greeting(${user.login})}">Dear</p>
+    <p th:text="#{email.purchaseConfirmation.text1}">Your purchase has been confirmed.</p>
+    <div>
+      <h3 th:text="#{email.purchaseConfirmation.reservation}">Reservation number:</h3>
+      <span th:text="${reservation.id}">1</span>
+    </div>
+    <div>
+      <h3 th:text="#{email.purchaseConfirmation.amount}">Total paid:</h3>
+      <span th:text="${reservation.montantTotal} + ' €'">0.00 €</span>
+    </div>
+    <h3 th:text="#{email.purchaseConfirmation.tickets}">Tickets</h3>
+    <ul>
+      <li th:each="ticket : ${tickets}">
+        <strong th:text="${ticket.seance.film.titre}">Film</strong>
+        <ul>
+          <li>
+            <span th:text="#{email.purchaseConfirmation.session}">Session :</span>
+            <span th:text="${ticket.seance.date}">2026-12-04</span>
+            <span th:text="${ticket.seance.creneau}">C14H00</span>
+          </li>
+          <li>
+            <span th:text="#{email.purchaseConfirmation.seat}">Seat :</span>
+            <span th:text="${ticket.place.rangee + ticket.place.numero}">B7</span>
+          </li>
+          <li>
+            <span th:text="#{email.purchaseConfirmation.ticketCode}">Ticket code :</span>
+            <span th:text="${ticket.codeTicket}">TCK-1234ABCD</span>
+          </li>
+        </ul>
+      </li>
+    </ul>
+    <p>
+      <span th:text="#{email.regards}">Regards,</span>
+      <br />
+      <em th:text="#{email.signature}">Nanatacha Team.</em>
+    </p>
+    <img th:src="@{|${baseUrl}/content/images/logo-jhipster.png|}" alt="Logo" />
+  </body>
+</html>

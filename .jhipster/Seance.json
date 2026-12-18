@@ -1,0 +1,41 @@
+{
+  "annotations": {
+    "changelogDate": "20261016095346"
+  },
+  "applications": ["*"],
+  "fields": [
+    {
+      "fieldName": "date",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "creneau",
+      "fieldType": "Creneau",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "C10H00,C14H00,C18H00,C21H00"
+    },
+    {
+      "fieldName": "prix",
+      "fieldType": "BigDecimal",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "statut",
+      "fieldType": "StatutSeance",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "PROGRAMMEE,ANNULEE,TERMINEE"
+    }
+  ],
+  "name": "Seance",
+  "relationships": [
+    {
+      "otherEntityField": "titre",
+      "otherEntityName": "film",
+      "relationshipName": "film",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    }
+  ]
+}

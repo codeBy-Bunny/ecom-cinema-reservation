@@ -1,0 +1,119 @@
+<div class="cart-page container">
+  <div class="cart-header">
+    <div>
+      <h1>Mon panier</h1>
+      <p>Retrouvez les séances et les places que vous avez sélectionnées.</p>
+    </div>
+
+    <div class="cart-count">🛒 {{ cartState.items().length }} séance(s) · {{ cartState.getTicketCount() }} billet(s)</div>
+  </div>
+
+  @if (cartState.items().length > 0) {
+    <div class="cart-layout">
+      <section class="cart-items">
+        <h2>Vos séances</h2>
+
+        @for (item of cartState.items(); track item.seanceId) {
+          <article class="cart-item">
+            <div class="movie-icon">🎬</div>
+
+            <div class="movie-info">
+              <h3>{{ item.filmTitle }}</h3>
+
+              <p>📅 {{ item.date || 'Date non renseignée' }}</p>
+              <p>🕒 {{ item.creneau || 'Horaire non renseigné' }}</p>
+
+              <!-- Informations sur les billets -->
+              <div class="ticket-info">
+                <div class="ticket-info__header">
+                  <span class="ticket-info__title"> 🎟 {{ item.placeIds.length }} billet(s) </span>
+                </div>
+
+                <!-- Places sélectionnées -->
+                <div class="ticket-places">
+                  <span class="ticket-places__label"> Places sélectionnées </span>
+
+                  <div class="ticket-places__list">
+                    @for (place of item.placeLabels; track place) {
+                      <span class="ticket-seat">
+                        {{ place }}
+                      </span>
+                    }
+                  </div>
+                </div>
+
+                <!-- Prix de la séance -->
+                <div class="ticket-price">
+                  <span>
+                    {{ item.price | number: '1.2-2' }} € ×
+                    {{ item.placeIds.length }}
+                  </span>
+
+                  <strong> {{ item.price * item.placeIds.length | number: '1.2-2' }} € </strong>
+                </div>
+              </div>
+
+              <div class="cart-actions">
+                <button type="button" class="edit-btn" (click)="openSeatSelection(item)">Modifier mes places</button>
+
+                <button type="button" class="remove-btn" (click)="cartState.removeFromCart(item.seanceId)">Retirer du panier</button>
+              </div>
+            </div>
+
+            <!-- Total pour cette séance -->
+            <div class="movie-price">{{ item.price * item.placeIds.length | number: '1.2-2' }} €</div>
+          </article>
+        }
+      </section>
+
+      <!-- Récapitulatif -->
+      <aside class="cart-summary">
+        <h2>Récapitulatif</h2>
+
+        <div class="summary-row">
+          <span>Nombre de séances</span>
+          <span>{{ cartState.items().length }}</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Nombre de billets</span>
+          <span>{{ cartState.getTicketCount() }}</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Sous-total</span>
+          <span>{{ cartState.getTotal() | number: '1.2-2' }} €</span>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-total">
+          <span>Total</span>
+          <strong>{{ cartState.getTotal() | number: '1.2-2' }} €</strong>
+        </div>
+
+        @if (errorMessage()) {
+          <div class="validation-error">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <button type="button" class="payment-btn" [disabled]="isPaying()" (click)="proceedToPayment()">
+          {{ isPaying() ? 'Redirection vers Stripe...' : 'Payer avec Stripe' }}
+        </button>
+
+        <p class="summary-note">Vérifiez vos séances et vos places avant validation.</p>
+      </aside>
+    </div>
+  } @else {
+    <div class="empty-cart">
+      <div class="empty-icon">🛒</div>
+
+      <h2>Votre panier est vide</h2>
+
+      <p>Vous n'avez pas encore sélectionné de séance.</p>
+
+      <a routerLink="/" class="browse-btn"> Découvrir les séances </a>
+    </div>
+  }
+</div>

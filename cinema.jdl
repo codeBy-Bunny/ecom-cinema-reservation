@@ -1,0 +1,83 @@
+enum Genre {
+  ACTION,
+  COMEDIE,
+  DRAME,
+  HORREUR,
+  ANIMATION,
+  SCIENCE_FICTION,
+  AVENTURE
+}
+
+enum StatutReservation {
+  EN_ATTENTE,
+  CONFIRMEE,
+  ANNULEE
+}
+
+enum StatutSeance {
+  PROGRAMMEE,
+  ANNULEE,
+  TERMINEE
+}
+
+enum TypeMedia {
+  IMAGE,
+  VIDEO
+}
+
+enum Creneau {
+  C10H00,
+  C14H00,
+  C18H00,
+  C21H00
+}
+
+entity Film {
+  titre String required,
+  description String,
+  duree Integer required,
+  dateSortie LocalDate,
+  genre Genre required
+}
+
+entity Media {
+  url String required,
+  titre String,
+  ordre Integer,
+  principal Boolean,
+  type TypeMedia required
+}
+
+entity Seance {
+  date LocalDate required,
+  creneau Creneau required,
+  prix BigDecimal required,
+  statut StatutSeance required
+}
+
+entity Place {
+  numero Integer required,
+  rangee String required
+}
+
+entity Reservation {
+  dateReservation Instant required,
+  statut StatutReservation required,
+  montantTotal BigDecimal
+}
+
+entity Ticket {
+  codeTicket String required unique,
+  dateCreation Instant required
+}
+
+relationship ManyToOne {
+  Seance{film(titre) required} to Film,
+  Media{film(titre) required} to Film,
+
+  Reservation{user(login) required} to User with builtInEntity,
+
+  Ticket{reservation required} to Reservation,
+  Ticket{seance(date) required} to Seance,
+  Ticket{place(numero) required} to Place
+}

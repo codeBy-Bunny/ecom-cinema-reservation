@@ -1,0 +1,151 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-ticket-heading" data-cy="TicketCreateUpdateHeading">Créer ou éditer un Ticket</h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let codeTicketRef = editForm.get('codeTicket')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_codeTicket">Code Ticket</label>
+          <input
+            type="text"
+            class="form-control"
+            name="codeTicket"
+            id="field_codeTicket"
+            data-cy="codeTicket"
+            formControlName="codeTicket"
+          />
+          @if (codeTicketRef.invalid && (codeTicketRef.dirty || codeTicketRef.touched)) {
+            <div>
+              @if (codeTicketRef.errors?.required) {
+                <small class="form-text text-danger">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let dateCreationRef = editForm.get('dateCreation')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_dateCreation">Date Creation</label>
+          <div class="d-flex">
+            <input
+              id="field_dateCreation"
+              data-cy="dateCreation"
+              type="datetime-local"
+              class="form-control"
+              name="dateCreation"
+              formControlName="dateCreation"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+          @if (dateCreationRef.invalid && (dateCreationRef.dirty || dateCreationRef.touched)) {
+            <div>
+              @if (dateCreationRef.errors?.required) {
+                <small class="form-text text-danger">Ce champ est obligatoire.</small>
+              }
+              <small class="form-text text-danger" [hidden]="!dateCreationRef.errors?.datetimelocal"
+                >Ce champ doit être une date et une heure.</small
+              >
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_reservation">Reservation</label>
+          <select
+            class="form-select"
+            id="field_reservation"
+            data-cy="reservation"
+            name="reservation"
+            formControlName="reservation"
+            [compareWith]="compareReservation"
+          >
+            @if (!editForm.get('reservation')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (reservationOption of reservationsSharedCollection(); track $index) {
+              <option [ngValue]="reservationOption">{{ reservationOption.id }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['reservation'])!.invalid && (editForm.get(['reservation'])!.dirty || editForm.get(['reservation'])!.touched)) {
+          <div>
+            @if (editForm.get(['reservation'])?.errors?.required) {
+              <small class="form-text text-danger">Ce champ est obligatoire.</small>
+            }
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="field_seance">Seance</label>
+          <select
+            class="form-select"
+            id="field_seance"
+            data-cy="seance"
+            name="seance"
+            formControlName="seance"
+            [compareWith]="compareSeance"
+          >
+            @if (!editForm.get('seance')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (seanceOption of seancesSharedCollection(); track $index) {
+              <option [ngValue]="seanceOption">{{ seanceOption.date }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['seance'])!.invalid && (editForm.get(['seance'])!.dirty || editForm.get(['seance'])!.touched)) {
+          <div>
+            @if (editForm.get(['seance'])?.errors?.required) {
+              <small class="form-text text-danger">Ce champ est obligatoire.</small>
+            }
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="field_place">Place</label>
+          <select class="form-select" id="field_place" data-cy="place" name="place" formControlName="place" [compareWith]="comparePlace">
+            @if (!editForm.get('place')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (placeOption of placesSharedCollection(); track $index) {
+              <option [ngValue]="placeOption">{{ placeOption.numero }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['place'])!.invalid && (editForm.get(['place'])!.dirty || editForm.get(['place'])!.touched)) {
+          <div>
+            @if (editForm.get(['place'])?.errors?.required) {
+              <small class="form-text text-danger">Ce champ est obligatoire.</small>
+            }
+          </div>
+        }
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span>Annuler</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span>Sauvegarder</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

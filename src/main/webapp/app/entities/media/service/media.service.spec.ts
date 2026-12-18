@@ -1,0 +1,211 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+
+import { IMedia } from '../media.model';
+import { sampleWithFullData, sampleWithNewData, sampleWithPartialData, sampleWithRequiredData } from '../media.test-samples';
+
+import { MediaService } from './media.service';
+
+const requireRestSample: IMedia = {
+  ...sampleWithRequiredData,
+};
+
+describe('Media Service', () => {
+  let service: MediaService;
+  let httpMock: HttpTestingController;
+  let expectedResult: IMedia | IMedia[] | boolean | null;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClientTesting()],
+    });
+    expectedResult = null;
+    service = TestBed.inject(MediaService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  describe('Service methods', () => {
+    it('should find an element', () => {
+      const returnedFromService = { ...requireRestSample };
+      const expected = { ...sampleWithRequiredData };
+
+      service.find(123).subscribe(resp => (expectedResult = resp));
+
+      const req = httpMock.expectOne({ method: 'GET' });
+      req.flush(returnedFromService);
+      expect(expectedResult).toMatchObject(expected);
+    });
+
+    it('should create a Media', () => {
+      const media = { ...sampleWithNewData };
+      const returnedFromService = { ...requireRestSample };
+      const expected = { ...sampleWithRequiredData };
+
+      service.create(media).subscribe(resp => (expectedResult = resp));
+
+      const req = httpMock.expectOne({ method: 'POST' });
+      req.flush(returnedFromService);
+      expect(expectedResult).toMatchObject(expected);
+    });
+
+    it('should update a Media', () => {
+      const media = { ...sampleWithRequiredData };
+      const returnedFromService = { ...requireRestSample };
+      const expected = { ...sampleWithRequiredData };
+
+      service.update(media).subscribe(resp => (expectedResult = resp));
+
+      const req = httpMock.expectOne({ method: 'PUT' });
+      req.flush(returnedFromService);
+      expect(expectedResult).toMatchObject(expected);
+    });
+
+    it('should partial update a Media', () => {
+      const patchObject = { ...sampleWithPartialData };
+      const returnedFromService = { ...requireRestSample };
+      const expected = { ...sampleWithRequiredData };
+
+      service.partialUpdate(patchObject).subscribe(resp => (expectedResult = resp));
+
+      const req = httpMock.expectOne({ method: 'PATCH' });
+      req.flush(returnedFromService);
+      expect(expectedResult).toMatchObject(expected);
+    });
+
+    it('should return a list of Media', () => {
+      const returnedFromService = { ...requireRestSample };
+
+      const expected = { ...sampleWithRequiredData };
+
+      service.query().subscribe(resp => (expectedResult = resp.body));
+
+      const req = httpMock.expectOne({ method: 'GET' });
+      req.flush([returnedFromService]);
+      expect(expectedResult).toMatchObject([expected]);
+    });
+
+    it('should delete a Media', () => {
+      service.delete(123).subscribe();
+
+      const requests = httpMock.match({ method: 'DELETE' });
+      expect(requests).toHaveLength(1);
+    });
+
+    it('should handle exceptions for searching a Media', () => {
+      const queryObject: any = {
+        page: 0,
+        size: 20,
+        query: '',
+        sort: [],
+      };
+      service.search(queryObject).subscribe(() => expectedResult);
+
+      const req = httpMock.expectOne({ method: 'GET' });
+      req.flush(null, { status: 500, statusText: 'Internal Server Error' });
+      expect(expectedResult).toBeNull();
+    });
+
+    describe('addMediaToCollectionIfMissing', () => {
+      it('should add a Media to an empty array', () => {
+        const media: IMedia = sampleWithRequiredData;
+        expectedResult = service.addMediaToCollectionIfMissing([], media);
+        expect(expectedResult).toEqual([media]);
+      });
+
+      it('should not add a Media to an array that contains it', () => {
+        const media: IMedia = sampleWithRequiredData;
+        const mediaCollection: IMedia[] = [
+          {
+            ...media,
+          },
+          sampleWithPartialData,
+        ];
+        expectedResult = service.addMediaToCollectionIfMissing(mediaCollection, media);
+        expect(expectedResult).toHaveLength(2);
+      });
+
+      it("should add a Media to an array that doesn't contain it", () => {
+        const media: IMedia = sampleWithRequiredData;
+        const mediaCollection: IMedia[] = [sampleWithPartialData];
+        expectedResult = service.addMediaToCollectionIfMissing(mediaCollection, media);
+        expect(expectedResult).toHaveLength(2);
+        expect(expectedResult).toContain(media);
+      });
+
+      it('should add only unique Media to an array', () => {
+        const mediaArray: IMedia[] = [sampleWithRequiredData, sampleWithPartialData, sampleWithFullData];
+        const mediaCollection: IMedia[] = [sampleWithRequiredData];
+        expectedResult = service.addMediaToCollectionIfMissing(mediaCollection, ...mediaArray);
+        expect(expectedResult).toHaveLength(3);
+      });
+
+      it('should accept varargs', () => {
+        const media: IMedia = sampleWithRequiredData;
+        const media2: IMedia = sampleWithPartialData;
+        expectedResult = service.addMediaToCollectionIfMissing([], media, media2);
+        expect(expectedResult).toEqual([media, media2]);
+      });
+
+      it('should accept null and undefined values', () => {
+        const media: IMedia = sampleWithRequiredData;
+        expectedResult = service.addMediaToCollectionIfMissing([], null, media, undefined);
+        expect(expectedResult).toEqual([media]);
+      });
+
+      it('should return initial array if no Media is added', () => {
+        const mediaCollection: IMedia[] = [sampleWithRequiredData];
+        expectedResult = service.addMediaToCollectionIfMissing(mediaCollection, undefined, null);
+        expect(expectedResult).toEqual(mediaCollection);
+      });
+    });
+
+    describe('compareMedia', () => {
+      it('should return true if both entities are null', () => {
+        const entity1 = null;
+        const entity2 = null;
+
+        const compareResult = service.compareMedia(entity1, entity2);
+
+        expect(compareResult).toEqual(true);
+      });
+
+      it('should return false if one entity is null', () => {
+        const entity1 = { id: 179 };
+        const entity2 = null;
+
+        const compareResult1 = service.compareMedia(entity1, entity2);
+        const compareResult2 = service.compareMedia(entity2, entity1);
+
+        expect(compareResult1).toEqual(false);
+        expect(compareResult2).toEqual(false);
+      });
+
+      it('should return false if primaryKey differs', () => {
+        const entity1 = { id: 179 };
+        const entity2 = { id: 26043 };
+
+        const compareResult1 = service.compareMedia(entity1, entity2);
+        const compareResult2 = service.compareMedia(entity2, entity1);
+
+        expect(compareResult1).toEqual(false);
+        expect(compareResult2).toEqual(false);
+      });
+
+      it('should return true if primaryKey matches', () => {
+        const entity1 = { id: 179 };
+        const entity2 = { id: 179 };
+
+        const compareResult1 = service.compareMedia(entity1, entity2);
+        const compareResult2 = service.compareMedia(entity2, entity1);
+
+        expect(compareResult1).toEqual(true);
+        expect(compareResult2).toEqual(true);
+      });
+    });
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+  });
+});

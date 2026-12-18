@@ -1,0 +1,31 @@
+<article class="film-card h-100" role="button" tabindex="0" (click)="selected.emit(film())" (keydown.enter)="selected.emit(film())">
+  <div class="film-card__image-container">
+    @if (poster(); as imageUrl) {
+      <img [src]="imageUrl" [alt]="'Affiche du film ' + film().titre" class="film-card__image" loading="lazy" />
+    } @else {
+      <div class="film-card__no-image">
+        <span>Aucune affiche disponible</span>
+      </div>
+    }
+  </div>
+
+  <div class="film-card__body">
+    @if (film().genre) {
+      <div class="mb-3">
+        <span class="badge text-bg-dark">{{ film().genre }}</span>
+      </div>
+    }
+
+    <h3 class="h4">{{ film().titre }}</h3>
+
+    @if (film().dateSortie) {
+      <p class="text-secondary mb-1">Sortie le {{ film().dateSortie | formatMediumDate }}</p>
+    }
+    @if (film().duree) {
+      <p class="text-secondary mb-3">{{ film().duree }} min</p>
+    }
+    @if (film().description) {
+      <p class="film-card__description mb-0">{{ film().description }}</p>
+    }
+  </div>
+</article>

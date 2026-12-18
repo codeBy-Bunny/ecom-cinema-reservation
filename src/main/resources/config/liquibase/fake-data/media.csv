@@ -1,0 +1,29 @@
+id;url;titre;ordre;principal;type;film_id
+1;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/hope.jpg;Affiche Hope;1;true;IMAGE;1
+2;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/myotherme.jpg;Affiche My Other Me;1;true;IMAGE;2
+3;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/fade.jpg;Affiche Fade;1;true;IMAGE;3
+4;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/imperio.jpg;Affiche Imperio;1;true;IMAGE;4
+5;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/faust.jpg;Affiche Faust;1;true;IMAGE;5
+6;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/dune3.jpg;Affiche Dune 3;1;true;IMAGE;6
+7;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/redemption.jpg;Affiche Redemption;1;true;IMAGE;7
+8;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/knivesout.jpg;Affiche Knives Out;1;true;IMAGE;8
+9;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/parasite.jpg;Affiche Parasite;1;true;IMAGE;9
+10;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/voyagedechihiro.jpg;Affiche Le Voyage de Chihiro;1;true;IMAGE;10
+11;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/jurassicpark.jpg;Affiche Jurassic Park;1;true;IMAGE;11
+12;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/parrain.jpg;Affiche Le Parrain;1;true;IMAGE;12
+13;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/puplfiction.jpg;Affiche Pulp Fiction;1;true;IMAGE;13
+14;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/forrestgump.jpg;Affiche Forrest Gump;1;true;IMAGE;14
+15;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/madmaxfuryroad.jpg;Affiche Mad Max: Fury Road;1;true;IMAGE;15
+16;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/coco.jpg;Affiche Coco;1;true;IMAGE;16
+17;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/conjuring.jpg;Affiche Conjuring : Les Dossiers Warren;1;true;IMAGE;17
+18;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/avatar.jpg;Affiche Avatar;1;true;IMAGE;18
+19;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/titanic.jpg;Affiche Titanic;1;true;IMAGE;19
+20;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/roilion.jpg;Affiche Le Roi lion;1;true;IMAGE;20
+21;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/seigneurdesanneaux.jpg;Affiche Le Seigneur des anneaux : La Communauté de l’anneau;1;true;IMAGE;21
+22;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/silencedesagneaux.jpg;Affiche Le Silence des agneaux;1;true;IMAGE;22
+23;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/retourverslefutur.jpg;Affiche Retour vers le futur;1;true;IMAGE;23
+24;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/intouchables.jpg;Affiche Intouchables;1;true;IMAGE;24
+25;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/gladiator.jpg;Affiche Gladiator;1;true;IMAGE;25
+26;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/whiplash.jpg;Affiche Whiplash;1;true;IMAGE;26
+27;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/spidermannewgeneration.jpg;Affiche Spider-Man : New Generation;1;true;IMAGE;27
+28;https://ecomnanatasha.s3.eu-north-1.amazonaws.com/images/lesevades.jpg;Affiche Les Évadés;1;true;IMAGE;28

@@ -1,0 +1,24 @@
+<a class="btn btn-primary mb-3" href="/account/history" role="button">
+  <fa-icon icon="arrow-left"></fa-icon>
+  Retour à l'historique des réservations
+</a>
+
+<h2 class="mb-4">Tickets de la réservation #{{ reservationId() }}</h2>
+
+@if (isLoading()) {
+  <div class="alert alert-info" role="status">Chargement des tickets...</div>
+} @else if (hasError()) {
+  <div class="alert alert-danger" role="alert">Impossible de charger les tickets de cette réservation.</div>
+} @else if (tickets().length === 0) {
+  <div class="alert alert-warning">Aucun ticket trouvé pour cette réservation.</div>
+} @else {
+  @for (ticket of tickets(); track ticket.id) {
+    <div class="card-body ticket-card mb-3 shadow-sm">
+      <h5 class="card-title">Ticket : {{ ticket.codeTicket }}</h5>
+      <p class="card-text">Film : {{ ticket.seance?.film?.titre }}</p>
+      <p class="card-text">Date de projection : {{ ticket.seance?.date }}</p>
+      <p class="card-text">Créneau : {{ ticket.seance?.creneau }}</p>
+      <p class="card-text">Place : {{ ticket.place?.rangee }}{{ ticket.place?.numero }}</p>
+    </div>
+  }
+}

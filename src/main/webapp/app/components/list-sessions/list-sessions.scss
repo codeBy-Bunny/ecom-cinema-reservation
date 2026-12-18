@@ -1,0 +1,94 @@
+.sessions {
+  padding: 2rem 0;
+}
+
+.session-card {
+  border: 2px solid rgba(13, 110, 253, 0.25);
+  border-radius: 1rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(24, 39, 75, 0.08);
+  cursor: pointer;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.session-card:hover,
+.session-card:focus-visible {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0.75rem 2rem rgba(24, 39, 75, 0.16);
+  outline: none;
+  transform: translateY(-0.25rem);
+}
+
+/* Movie poster from AWS S3 */
+
+/* Portrait cinema poster — 2:3 aspect ratio */
+.session-card__image-container {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background-color: #1c2330;
+}
+
+.session-card__image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  transition: transform 200ms ease;
+}
+
+.session-card:hover .session-card__image {
+  transform: scale(1.04);
+}
+
+/* Session information */
+.session-card__body {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.session-card__body h3 {
+  font-weight: 700;
+}
+
+/* Session price */
+.session-card__price {
+  color: var(--bs-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* Keep the add-to-cart button at the bottom */
+.session-card__body .btn {
+  margin-top: auto;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 576px) {
+  .session-card__body {
+    padding: 1.25rem;
+  }
+}
+
+.session-card__no-image {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  background: #1c2330;
+  color: #a6adbb;
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 1rem;
+}

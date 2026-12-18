@@ -1,0 +1,29 @@
+id;titre;description;duree;date_sortie;genre
+1;Hope;Une policière enquête sur une mystérieuse créature qui apparaît à la tombée du jour.;118;2026-12-01;HORREUR
+2;My Other Me;Une jeune femme confronte les reflets troublants de son identité.;110;2026-12-02;DRAME
+3;Fade;Une femme tente de retrouver ses souvenirs alors que sa réalité se déforme.;116;2026-12-03;SCIENCE_FICTION
+4;Imperio;Derrière les apparences, une jeune femme découvre un réseau de mensonges et de pouvoir.;108;2026-12-04;DRAME
+5;Faust;Un homme découvre le prix terrifiant du pacte qui pourrait changer son destin.;112;2026-12-05;HORREUR
+6;Dune 3;Une nouvelle lutte pour le pouvoir menace un monde désertique.;155;2026-12-06;SCIENCE_FICTION
+7;Redemption;Un homme revient affronter les secrets de son passé dans une ville au bord du chaos.;132;2026-12-07;ACTION
+8;Knives Out;Une enquête mystérieuse révèle les rivalités et les secrets d’une famille.;126;2026-12-08;COMEDIE
+9;Parasite;Une famille sans emploi s’introduit peu à peu dans le quotidien d’une famille fortunée.;132;2019-06-05;DRAME
+10;Le Voyage de Chihiro;Une fillette cherche à libérer ses parents dans un monde peuplé d’esprits.;125;2001-07-20;ANIMATION
+11;Jurassic Park;Des visiteurs découvrent un parc où des dinosaures ont été recréés par génie génétique.;127;1993-06-11;AVENTURE
+12;Le Parrain;À New York, le fils d’un chef mafieux est entraîné dans les affaires de sa famille.;175;1972-10-18;DRAME
+13;Pulp Fiction;Les trajectoires de criminels et d’autres habitants de Los Angeles se croisent en plusieurs récits.;154;1994-10-14;DRAME
+14;Forrest Gump;Un homme de l’Alabama raconte sa vie et les événements historiques auxquels il a assisté.;142;1994-07-06;DRAME
+15;Mad Max: Fury Road;Dans un désert post-apocalyptique, Max aide Furiosa à fuir un chef de guerre.;120;2015-05-14;ACTION
+16;Coco;Miguel, passionné de musique, se retrouve dans le monde des morts le jour des célébrations familiales.;105;2017-11-29;ANIMATION
+17;Conjuring : Les Dossiers Warren;Les enquêteurs paranormaux Ed et Lorraine Warren viennent en aide à une famille vivant dans une ferme isolée.;112;2013-07-21;HORREUR
+18;Avatar;Un ancien marine rejoint les Na’vi sur Pandora et se retrouve au cœur d’un conflit.;162;2009-12-16;SCIENCE_FICTION
+19;Titanic;À bord du paquebot Titanic, une histoire d’amour se déroule pendant le voyage inaugural.;195;1998-01-07;DRAME
+20;Le Roi lion;Le jeune Simba doit retrouver sa place dans le royaume après la mort de son père.;88;1994-06-15;ANIMATION
+21;Le Seigneur des anneaux : La Communauté de l’anneau;Un hobbit entreprend de détruire un anneau dangereux, accompagné de plusieurs alliés.;178;2001-12-19;AVENTURE
+22;Le Silence des agneaux;Une jeune agente du FBI consulte un tueur emprisonné pour retrouver un meurtrier en série.;118;1991-04-10;HORREUR
+23;Retour vers le futur;Un adolescent voyage accidentellement dans le passé à bord d’une voiture transformée en machine temporelle.;116;1985-07-03;SCIENCE_FICTION
+24;Intouchables;Un aristocrate devenu tétraplégique engage comme aide à domicile un homme venu d’un autre milieu.;112;2011-11-02;COMEDIE
+25;Gladiator;Un général romain réduit en esclavage devient gladiateur et cherche à se venger.;155;2000-05-05;ACTION
+26;Whiplash;Un jeune batteur de jazz subit les méthodes exigeantes d’un professeur de musique.;107;2014-10-10;DRAME
+27;Spider-Man : New Generation;Miles Morales découvre ses pouvoirs et rencontre d’autres Spider-Man venus de différents univers.;117;2018-12-12;ANIMATION
+28;Les Évadés;Un banquier condamné à la prison à vie noue une amitié durable derrière les barreaux.;142;1994-09-23;DRAME

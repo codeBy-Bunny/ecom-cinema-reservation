@@ -1,0 +1,121 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-film-heading" data-cy="FilmCreateUpdateHeading">Créer ou éditer un Film</h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let titreRef = editForm.get('titre')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_titre">Titre</label>
+          <input type="text" class="form-control" name="titre" id="field_titre" data-cy="titre" formControlName="titre" />
+          @if (titreRef.invalid && (titreRef.dirty || titreRef.touched)) {
+            <div>
+              @if (titreRef.errors?.required) {
+                <small class="form-text text-danger">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_description">Description</label>
+          <input
+            type="text"
+            class="form-control"
+            name="description"
+            id="field_description"
+            data-cy="description"
+            formControlName="description"
+          />
+        </div>
+
+        @let dureeRef = editForm.get('duree')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_duree">Duree</label>
+          <input type="number" class="form-control" name="duree" id="field_duree" data-cy="duree" formControlName="duree" />
+          @if (dureeRef.invalid && (dureeRef.dirty || dureeRef.touched)) {
+            <div>
+              @if (dureeRef.errors?.required) {
+                <small class="form-text text-danger">Ce champ est obligatoire.</small>
+              }
+              <small class="form-text text-danger" [hidden]="!dureeRef.errors?.number">Ce champ doit être un nombre.</small>
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_dateSortie">Date Sortie</label>
+          <div class="input-group">
+            <input
+              id="field_dateSortie"
+              data-cy="dateSortie"
+              type="text"
+              class="form-control"
+              name="dateSortie"
+              ngbDatepicker
+              #dateSortieDp="ngbDatepicker"
+              formControlName="dateSortie"
+            />
+            <button type="button" class="btn btn-secondary" (click)="dateSortieDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+        </div>
+
+        @let genreRef = editForm.get('genre')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_genre">Genre</label>
+          <select class="form-select" name="genre" formControlName="genre" id="field_genre" data-cy="genre">
+            <option [ngValue]="null"></option>
+            @for (genre of genreValues; track $index) {
+              <option [value]="genre">
+                {{
+                  {
+                    null: '',
+                    ACTION: 'ACTION',
+                    COMEDIE: 'COMEDIE',
+                    DRAME: 'DRAME',
+                    HORREUR: 'HORREUR',
+                    ANIMATION: 'ANIMATION',
+                    SCIENCE_FICTION: 'SCIENCE_FICTION',
+                    AVENTURE: 'AVENTURE',
+                  }[genre]
+                }}
+              </option>
+            }
+          </select>
+          @if (genreRef.invalid && (genreRef.dirty || genreRef.touched)) {
+            <div>
+              @if (genreRef.errors?.required) {
+                <small class="form-text text-danger">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span>Annuler</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span>Sauvegarder</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,26 @@
+<h2 class="mb-4">Historique des réservations</h2>
+
+@if (isLoading()) {
+  <div class="text-center">
+    <p>Chargement des réservations...</p>
+  </div>
+} @else if (hasError()) {
+  <div class="alert alert-danger" role="alert">Impossible de charger les réservations.</div>
+} @else if (reservations().length === 0) {
+  <div class="alert alert-warning">Aucune réservation trouvée.</div>
+} @else {
+  @for (reservation of reservations(); track reservation.id) {
+    <a
+      class="card mb-3 shadow-sm reservation-card text-body text-decoration-none"
+      [routerLink]="['/ticket-history', reservation.id]"
+      [attr.aria-label]="'Afficher les tickets de la réservation #' + reservation.id"
+    >
+      <div class="card-body">
+        <h5 class="card-title">Réservation #{{ reservation.id }}</h5>
+        <p class="card-text">Date de réservation : {{ reservation.dateReservation | formatMediumDate }}</p>
+        <p class="card-text">Statut : {{ reservation.statut ?? 'Non renseigné' }}</p>
+        <p class="card-text">Prix total : {{ reservation.montantTotal ?? 0 | number: '1.2-2' }} €</p>
+      </div>
+    </a>
+  }
+}

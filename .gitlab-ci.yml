@@ -1,0 +1,435 @@
+# ECOM — single source repository CI/CD
+
+stages:
+  - test
+  - build
+  - deploy
+  - performance
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH =~ /^(develop|main)$/'
+      when: always
+    - when: never
+
+default:
+  image: maven:3.9-eclipse-temurin-21
+
+variables:
+  MAVEN_OPTS: '-Dmaven.repo.local=.m2/repository'
+
+  HARBOR_REGISTRY: 'im2ag-harbor.univ-grenoble-alpes.fr'
+  HARBOR_PROJECT: 'nanatasha'
+  IMAGE_NAME: 'ecom'
+
+  VM_IP:
+    value: ''
+    description: 'Current IPv4 address of the Debian VM (set in project CI/CD variables for automatic main pushes)'
+
+  BUILD_COMMENT:
+    value: ''
+    description: 'Optional comment about this build'
+
+  GATLING_PROFILE:
+    value: 'smoke'
+    options:
+      - 'smoke'
+      - 'baseline'
+      - 'load'
+      - 'soak'
+    description: 'Gatling performance test profile'
+
+  RUN_GATLING:
+    value: 'true'
+    options:
+      - 'true'
+      - 'false'
+    description: 'Run Gatling after deployment'
+
+# ==========================================
+# UNIT TESTS
+# ==========================================
+unit_tests:
+  stage: test
+  cache:
+    key: ecom-maven-cache
+    paths:
+      - .m2/repository/
+  before_script:
+    - chmod +x mvnw
+  script:
+    - echo 'Running ECOM JUnit and Mockito tests...'
+    - ./mvnw --batch-mode --no-transfer-progress test
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - target/surefire-reports/TEST-*.xml
+    paths:
+      - target/surefire-reports/
+    expire_in: 14 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+      when: on_success
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH =~ /^(develop|main)$/'
+      when: on_success
+    - when: never
+
+# ==========================================
+# BUILD & PUSH BRANCH-SPECIFIC HARBOR IMAGE
+# ==========================================
+build_harbor_image:
+  stage: build
+  resource_group: ecom-harbor-build
+  cache:
+    key: ecom-maven-cache
+    paths:
+      - .m2/repository/
+  before_script:
+    - chmod +x mvnw
+  script:
+    - |
+      set -eu
+      : "${HARBOR_USERNAME:?Missing HARBOR_USERNAME}"
+      : "${HARBOR_PASSWORD:?Missing HARBOR_PASSWORD}"
+
+      IMAGE_REPO="${HARBOR_REGISTRY}/${HARBOR_PROJECT}/${IMAGE_NAME}"
+      case "$CI_COMMIT_BRANCH" in
+        main) IMAGE_PREFIX='main' ;;
+        develop) IMAGE_PREFIX='dev' ;;
+        *) echo "Unsupported build branch: $CI_COMMIT_BRANCH"; exit 1 ;;
+      esac
+
+      IMAGE_VERSION="${IMAGE_PREFIX}-${CI_PIPELINE_IID}-${CI_COMMIT_SHORT_SHA}"
+      COMMIT_TAG="${IMAGE_PREFIX}-sha-${CI_COMMIT_SHA}"
+
+      echo "Building ${IMAGE_REPO}:${IMAGE_VERSION}"
+      echo "Also publishing ${IMAGE_REPO}:${COMMIT_TAG}"
+
+      export DOCKER_CONFIG="$HOME/.docker"
+      mkdir -p "$DOCKER_CONFIG"
+      chmod 700 "$DOCKER_CONFIG"
+      HARBOR_AUTH=$(printf '%s:%s' "$HARBOR_USERNAME" "$HARBOR_PASSWORD" | base64 | tr -d '\n')
+      printf '{"auths":{"%s":{"auth":"%s"}}}\n' "$HARBOR_REGISTRY" "$HARBOR_AUTH" > "$DOCKER_CONFIG/config.json"
+      chmod 600 "$DOCKER_CONFIG/config.json"
+      unset HARBOR_AUTH
+
+      ./mvnw \
+        --batch-mode \
+        --no-transfer-progress \
+        -Pprod \
+        -DskipTests \
+        package \
+        jib:build \
+        "-Djib.to.image=${IMAGE_REPO}:${IMAGE_VERSION}" \
+        "-Djib.to.tags=${COMMIT_TAG}"
+
+      {
+        echo 'Application: ECOM'
+        echo "Image: ${IMAGE_REPO}"
+        echo "Version: ${IMAGE_VERSION}"
+        echo "Commit tag: ${COMMIT_TAG}"
+        echo "Commit: ${CI_COMMIT_SHA}"
+        echo "Branch: ${CI_COMMIT_REF_NAME}"
+        echo "Pipeline: ${CI_PIPELINE_URL}"
+        echo "Comment: ${BUILD_COMMENT:-none}"
+      } > image-info.txt
+      cat image-info.txt
+  after_script:
+    - rm -f "$HOME/.docker/config.json"
+  artifacts:
+    name: 'ecom-build-$CI_PIPELINE_IID'
+    paths:
+      - image-info.txt
+    expire_in: 90 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+      when: on_success
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH =~ /^(develop|main)$/'
+      when: on_success
+    - when: never
+
+# ==========================================
+# DEPLOY EXACT IMAGE BUILT FROM SAME COMMIT
+# ==========================================
+deploy_ecom:
+  stage: deploy
+  image: alpine:3.20
+  resource_group: ecom-vm-deployment
+  timeout: 30m
+  environment:
+    name: ecom-test
+  before_script:
+    - apk add --no-cache openssh-client sshpass
+    - mkdir -p "$HOME/.ssh"
+    - chmod 700 "$HOME/.ssh"
+    - touch "$HOME/.ssh/known_hosts"
+    - chmod 600 "$HOME/.ssh/known_hosts"
+  script:
+    - |
+      set -eu
+      umask 077
+
+      # These must exist in the source repository.
+      test -f compose.yaml || { echo 'Missing compose.yaml'; exit 1; }
+      test -f scripts/bootstrap.sh || { echo 'Missing scripts/bootstrap.sh'; exit 1; }
+
+      : "${VM_IP:?Missing VM_IP}"
+      : "${VM_USER:?Missing VM_USER}"
+      : "${VM_PASSWORD:?Missing VM_PASSWORD}"
+      : "${DB_PASSWORD:?Missing DB_PASSWORD}"
+      : "${JWT_SECRET:?Missing JWT_SECRET}"
+      : "${HARBOR_USERNAME:?Missing HARBOR_USERNAME}"
+      : "${HARBOR_PASSWORD:?Missing HARBOR_PASSWORD}"
+      : "${STRIPE_SECRET_KEY:?Missing STRIPE_SECRET_KEY}"
+      : "${AWS_ACCESS_KEY_ID:?Missing AWS_ACCESS_KEY_ID}"
+      : "${AWS_SECRET_ACCESS_KEY:?Missing AWS_SECRET_ACCESS_KEY}"
+
+      # Preserve the input validation from the working deployment job.
+      if ! printf '%s\n' "$VM_IP" | awk -F. '
+        NF != 4 { exit 1 }
+        {
+          for (i=1; i<=4; i++)
+            if ($i !~ /^[0-9]+$/ || length($i)>3 || $i+0>255)
+              exit 1
+        }
+      '; then
+        echo 'VM_IP must be a valid IPv4 address'
+        exit 1
+      fi
+
+      printf '%s' "$VM_USER" | grep -Eq '^[a-z_][a-z0-9_-]*$' || { echo 'Invalid VM_USER'; exit 1; }
+      printf '%s' "$DB_PASSWORD" | grep -Eq '^[A-Za-z0-9_-]+$' || { echo 'Use an alphanumeric DB_PASSWORD'; exit 1; }
+      printf '%s' "$JWT_SECRET" | grep -Eq '^[A-Za-z0-9+/=]+$' || { echo 'JWT_SECRET must be single-line base64'; exit 1; }
+      printf '%s' "$HARBOR_USERNAME" | grep -Eq '^[A-Za-z0-9_.$+-]+$' || { echo 'Invalid Harbor username'; exit 1; }
+      printf '%s' "$STRIPE_SECRET_KEY" | grep -Eq '^sk_test_[A-Za-z0-9]+$' || { echo 'Expected Stripe test-mode secret key'; exit 1; }
+
+      case "$CI_COMMIT_BRANCH" in
+        main) IMAGE_PREFIX='main' ;;
+        develop) IMAGE_PREFIX='dev' ;;
+        *) echo "Unsupported deployment branch: $CI_COMMIT_BRANCH"; exit 1 ;;
+      esac
+      DEPLOY_IMAGE_TAG="${IMAGE_PREFIX}-sha-${CI_COMMIT_SHA}"
+      RESET_DATABASE='false'
+
+      MAILPIT_BASE_URL="http://${VM_IP}:8080"
+
+      STRIPE_SUCCESS_URL="http://${VM_IP}:8080/paiement/success?session_id={CHECKOUT_SESSION_ID}"
+      STRIPE_CANCEL_URL="http://${VM_IP}:8080/panier?session_id={CHECKOUT_SESSION_ID}"
+
+      {
+        printf 'DB_PASSWORD=%s\n' "$DB_PASSWORD"
+        printf 'JWT_SECRET=%s\n' "$JWT_SECRET"
+        printf 'IMAGE_TAG=%s\n' "$DEPLOY_IMAGE_TAG"
+        printf 'RESET_DATABASE=%s\n' "$RESET_DATABASE"
+        printf 'STRIPE_SECRET_KEY=%s\n' "$STRIPE_SECRET_KEY"
+        printf 'STRIPE_SUCCESS_URL=%s\n' "$STRIPE_SUCCESS_URL"
+        printf 'STRIPE_CANCEL_URL=%s\n' "$STRIPE_CANCEL_URL"
+        printf 'MAILPIT_BASE_URL=%s\n' "$MAILPIT_BASE_URL"
+        printf 'AWS_ACCESS_KEY_ID=%s\n' "$AWS_ACCESS_KEY_ID"
+        printf 'AWS_SECRET_ACCESS_KEY=%s\n' "$AWS_SECRET_ACCESS_KEY"
+        printf 'ECOM_S3_BUCKET=%s\n' 'ecomnanatasha'
+        printf 'ECOM_S3_REGION=%s\n' 'eu-north-1'
+        printf 'ECOM_S3_PROXY_URL=%s\n' 'http://www-cache.u-ga.fr:3128'
+      } > .deployment.env
+
+      printf '%s' "$HARBOR_USERNAME" > .harbor-user
+      printf '%s' "$HARBOR_PASSWORD" > .harbor-password
+      trap 'rm -f .deployment.env .harbor-user .harbor-password' EXIT
+
+      export SSHPASS="$VM_PASSWORD"
+      SSH_OPTS='-o StrictHostKeyChecking=accept-new -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=15'
+
+      echo "Deploying ${HARBOR_REGISTRY}/${HARBOR_PROJECT}/${IMAGE_NAME}:${DEPLOY_IMAGE_TAG} to ${VM_IP}"
+
+      # shellcheck disable=SC2086
+      sshpass -e ssh $SSH_OPTS "$VM_USER@$VM_IP" \
+        'mkdir -p "$HOME/ecom-staging" && chmod 700 "$HOME/ecom-staging"'
+
+      # shellcheck disable=SC2086
+      sshpass -e scp $SSH_OPTS \
+        compose.yaml scripts/bootstrap.sh \
+        .deployment.env .harbor-user .harbor-password \
+        "$VM_USER@$VM_IP:ecom-staging/"
+
+      # shellcheck disable=SC2086
+      printf '%s\n' "$VM_PASSWORD" | sshpass -e ssh $SSH_OPTS \
+        "$VM_USER@$VM_IP" \
+        'sudo -S -p "" sh "$HOME/ecom-staging/bootstrap.sh"'
+
+      echo "Deployment completed: http://${VM_IP}:8080"
+
+# ==========================================
+# GATLING PERFORMANCE TEST
+# ==========================================
+
+gatling_performance:
+  stage: performance
+  image: alpine:3.20
+
+  variables:
+    NO_PROXY: 'localhost,127.0.0.1'
+    no_proxy: 'localhost,127.0.0.1'
+
+  timeout: 15m
+
+  rules:
+    # Automatic: always run a smoke test on main
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+      variables:
+        GATLING_PROFILE: 'smoke'
+      when: on_success
+
+    # Manual: choose whether to run Gatling
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH =~ /^(develop|main)$/ && $RUN_GATLING == "true"'
+      when: on_success
+
+    - when: never
+
+  before_script:
+    # Install Gatling requirements and SSH client
+    - apk add --no-cache openjdk21-jdk maven openssh-client sshpass curl libgcc libstdc++
+
+    # Verify Java and Maven
+    - java -version
+    - mvn -version
+
+    # Prepare SSH configuration
+    - mkdir -p "$HOME/.ssh"
+    - chmod 700 "$HOME/.ssh"
+    - touch "$HOME/.ssh/known_hosts"
+    - chmod 600 "$HOME/.ssh/known_hosts"
+
+  script:
+    - |
+      set -eu
+
+      # ======================================
+      # CHECK REQUIRED VARIABLES
+      # ======================================
+
+      : "${VM_IP:?Missing VM_IP}"
+      : "${VM_USER:?Missing VM_USER}"
+      : "${VM_PASSWORD:?Missing VM_PASSWORD}"
+
+      # Verify Gatling Maven project is available
+      test -f performance/pom.xml || {
+        echo "ERROR: Missing performance/pom.xml"
+        exit 1
+      }
+
+      export SSHPASS="$VM_PASSWORD"
+
+      echo "Preparing Gatling test"
+      echo "Target VM: $VM_IP"
+
+      # ======================================
+      # START SSH TUNNEL
+      # ======================================
+
+      echo "Opening SSH tunnel..."
+
+      sshpass -e ssh \
+        -o StrictHostKeyChecking=accept-new \
+        -o PreferredAuthentications=password \
+        -o PubkeyAuthentication=no \
+        -o ConnectTimeout=15 \
+        -o ExitOnForwardFailure=yes \
+        -o ServerAliveInterval=15 \
+        -N \
+        -L 127.0.0.1:18080:127.0.0.1:8080 \
+        "$VM_USER@$VM_IP" &
+
+      SSH_PID=$!
+
+      # Close SSH tunnel after testing
+      trap 'kill "$SSH_PID" 2>/dev/null || true' EXIT
+
+      # ======================================
+      # CHECK APPLICATION IS READY
+      # ======================================
+
+      echo "Checking ECOM through SSH tunnel..."
+
+      READY=false
+
+      for i in $(seq 1 20); do
+
+        if curl \
+          --noproxy '*' \
+          --silent \
+          --show-error \
+          --fail \
+          --output /dev/null \
+          --max-time 5 \
+          http://127.0.0.1:18080/; then
+
+          READY=true
+          break
+        fi
+
+        if ! kill -0 "$SSH_PID" 2>/dev/null; then
+          echo "SSH tunnel exited unexpectedly"
+          break
+        fi
+
+        echo "Waiting for ECOM ($i/20)..."
+        sleep 2
+      done
+
+      if [ "$READY" != "true" ]; then
+        echo "ERROR: ECOM is not reachable"
+        exit 1
+      fi
+
+      echo "ECOM is reachable"
+
+      # ======================================
+      # SELECT GATLING PROFILE
+      # ======================================
+
+      PROFILE="${GATLING_PROFILE:-smoke}"
+
+      case "$PROFILE" in
+        smoke)
+          SIMULATION="ecom.EcomSmokeSimulation"
+          ;;
+        baseline|load|soak)
+          SIMULATION="ecom.EcomPerformanceSimulation"
+          ;;
+        *)
+          echo "ERROR: Invalid Gatling profile: $PROFILE"
+          exit 1
+          ;;
+      esac
+
+      echo "Running Gatling profile: $PROFILE"
+      echo "Simulation: $SIMULATION"
+
+      # ======================================
+      # PREVENT UNIVERSITY PROXY INTERFERENCE
+      # ======================================
+
+      export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Dhttp.nonProxyHosts=localhost|127.*"
+
+      # ======================================
+      # RUN GATLING
+      # ======================================
+
+      mvn -B -ntp \
+        -f performance/pom.xml \
+        test-compile gatling:test \
+        "-Dgatling.simulationClass=$SIMULATION" \
+        "-DbaseUrl=http://127.0.0.1:18080" \
+        "-DgatlingProfile=$PROFILE"
+
+      echo "Gatling test completed successfully"
+
+  artifacts:
+    when: always
+    name: 'ecom-gatling-$CI_COMMIT_REF_SLUG-$CI_PIPELINE_IID'
+    paths:
+      - performance/target/gatling/
+    expire_in: 14 days

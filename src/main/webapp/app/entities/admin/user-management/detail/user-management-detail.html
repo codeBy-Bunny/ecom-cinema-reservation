@@ -1,0 +1,70 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (userManagement(); as userManagementRef) {
+      <div>
+        <h2 data-cy="userManagementDetailsHeading"><span>Utilisateur</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span>Login</span></dt>
+          <dd>
+            <span>{{ userManagementRef.login }}</span>
+            @if (userManagementRef.activated) {
+              <span class="badge bg-success">Activé</span>
+            } @else {
+              <span class="badge bg-danger">Désactivé</span>
+            }
+          </dd>
+          <dt><span>Prénom</span></dt>
+          <dd>
+            <span>{{ userManagementRef.firstName }}</span>
+          </dd>
+          <dt><span>Nom</span></dt>
+          <dd>
+            <span>{{ userManagementRef.lastName }}</span>
+          </dd>
+          <dt><span>Email</span></dt>
+          <dd>
+            <span>{{ userManagementRef.email }}</span>
+          </dd>
+          <dt><span>Créé le</span></dt>
+          <dd>
+            <span>{{ userManagementRef.createdDate | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span>Modifié par</span></dt>
+          <dd>
+            <span>{{ userManagementRef.lastModifiedBy }}</span>
+          </dd>
+          <dt><span>Modifié le</span></dt>
+          <dd>
+            <span>{{ userManagementRef.lastModifiedDate | formatMediumDatetime }}</span>
+          </dd>
+
+          <dt><span>Droits</span></dt>
+          <dd>
+            <ul class="list-unstyled">
+              @for (authority of userManagementRef.authorities; track $index) {
+                <li>
+                  <span class="badge bg-info">{{ authority }}</span>
+                </li>
+              }
+            </ul>
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span>Retour</span>
+        </button>
+
+        <button type="button" [routerLink]="['/user-management', userManagementRef.login, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span>Editer</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

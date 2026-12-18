@@ -1,0 +1,15 @@
+export enum Genre {
+  ACTION = 'ACTION',
+
+  COMEDIE = 'COMEDIE',
+
+  DRAME = 'DRAME',
+
+  HORREUR = 'HORREUR',
+
+  ANIMATION = 'ANIMATION',
+
+  SCIENCE_FICTION = 'SCIENCE_FICTION',
+
+  AVENTURE = 'AVENTURE',
+}

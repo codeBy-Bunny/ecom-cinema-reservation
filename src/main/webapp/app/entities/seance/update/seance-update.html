@@ -1,0 +1,132 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-seance-heading" data-cy="SeanceCreateUpdateHeading">Créer ou éditer un Seance</h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let dateRef = editForm.get('date')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_date">Date</label>
+          <div class="input-group">
+            <input
+              id="field_date"
+              data-cy="date"
+              type="text"
+              class="form-control"
+              name="date"
+              ngbDatepicker
+              #dateDp="ngbDatepicker"
+              formControlName="date"
+            />
+            <button type="button" class="btn btn-secondary" (click)="dateDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+          @if (dateRef.invalid && (dateRef.dirty || dateRef.touched)) {
+            <div>
+              @if (dateRef.errors?.required) {
+                <small class="form-text text-danger">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let creneauRef = editForm.get('creneau')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_creneau">Creneau</label>
+          <select class="form-select" name="creneau" formControlName="creneau" id="field_creneau" data-cy="creneau">
+            <option [ngValue]="null"></option>
+            @for (creneau of creneauValues; track $index) {
+              <option [value]="creneau">
+                {{ { null: '', C10H00: 'C10H00', C14H00: 'C14H00', C18H00: 'C18H00', C21H00: 'C21H00' }[creneau] }}
+              </option>
+            }
+          </select>
+          @if (creneauRef.invalid && (creneauRef.dirty || creneauRef.touched)) {
+            <div>
+              @if (creneauRef.errors?.required) {
+                <small class="form-text text-danger">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let prixRef = editForm.get('prix')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_prix">Prix</label>
+          <input type="number" class="form-control" name="prix" id="field_prix" data-cy="prix" formControlName="prix" />
+          @if (prixRef.invalid && (prixRef.dirty || prixRef.touched)) {
+            <div>
+              @if (prixRef.errors?.required) {
+                <small class="form-text text-danger">Ce champ est obligatoire.</small>
+              }
+              <small class="form-text text-danger" [hidden]="!prixRef.errors?.number">Ce champ doit être un nombre.</small>
+            </div>
+          }
+        </div>
+
+        @let statutRef = editForm.get('statut')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_statut">Statut</label>
+          <select class="form-select" name="statut" formControlName="statut" id="field_statut" data-cy="statut">
+            <option [ngValue]="null"></option>
+            @for (statutSeance of statutSeanceValues; track $index) {
+              <option [value]="statutSeance">
+                {{ { null: '', PROGRAMMEE: 'PROGRAMMEE', ANNULEE: 'ANNULEE', TERMINEE: 'TERMINEE' }[statutSeance] }}
+              </option>
+            }
+          </select>
+          @if (statutRef.invalid && (statutRef.dirty || statutRef.touched)) {
+            <div>
+              @if (statutRef.errors?.required) {
+                <small class="form-text text-danger">Ce champ est obligatoire.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_film">Film</label>
+          <select class="form-select" id="field_film" data-cy="film" name="film" formControlName="film" [compareWith]="compareFilm">
+            @if (!editForm.get('film')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (filmOption of filmsSharedCollection(); track $index) {
+              <option [ngValue]="filmOption">{{ filmOption.titre }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['film'])!.invalid && (editForm.get(['film'])!.dirty || editForm.get(['film'])!.touched)) {
+          <div>
+            @if (editForm.get(['film'])?.errors?.required) {
+              <small class="form-text text-danger">Ce champ est obligatoire.</small>
+            }
+          </div>
+        }
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span>Annuler</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span>Sauvegarder</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

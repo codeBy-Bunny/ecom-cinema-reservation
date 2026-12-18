@@ -1,0 +1,42 @@
+{
+  "annotations": {
+    "changelogDate": "20261016095345"
+  },
+  "applications": ["*"],
+  "fields": [
+    {
+      "fieldName": "url",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "titre",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "ordre",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "principal",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "type",
+      "fieldType": "TypeMedia",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "IMAGE,VIDEO"
+    }
+  ],
+  "name": "Media",
+  "relationships": [
+    {
+      "otherEntityField": "titre",
+      "otherEntityName": "film",
+      "relationshipName": "film",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    }
+  ]
+}

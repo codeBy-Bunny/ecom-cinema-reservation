@@ -1,0 +1,44 @@
+{
+  "annotations": {
+    "changelogDate": "20261016095349"
+  },
+  "applications": ["*"],
+  "fields": [
+    {
+      "fieldName": "codeTicket",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique"]
+    },
+    {
+      "fieldName": "dateCreation",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "Ticket",
+  "relationships": [
+    {
+      "otherEntityName": "reservation",
+      "relationshipName": "reservation",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    },
+    {
+      "otherEntityField": "date",
+      "otherEntityName": "seance",
+      "relationshipName": "seance",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    },
+    {
+      "otherEntityField": "numero",
+      "otherEntityName": "place",
+      "relationshipName": "place",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    }
+  ]
+}
